@@ -119,9 +119,18 @@ class Prediction(Base):
     current_ovr = Column(Integer)
     current_rarity = Column(String(32))
     predicted_ovr_delta = Column(Float)
-    upgrade_probability = Column(Float)
-    downgrade_probability = Column(Float)
+    upgrade_probability = Column(Float, default=0.0)
+    downgrade_probability = Column(Float, default=0.0)
+    investment_score = Column(Float)
+    expected_value_per_card = Column(Float)
+    roi_pct = Column(Float)
     tier_jump_probability = Column(Float)
+    tier_down_probability = Column(Float, default=0.0)
+    ovr_delta_sd = Column(Float)
+    stats_json = Column(Text)
+    gold_probability = Column(Float)
+    diamond_probability = Column(Float)
+    ovr_move_probs_json = Column(Text)
     sample_size_ok = Column(Integer, default=1)
     horizon_days = Column(Integer, default=1)
     attributes_json = Column(Text)
@@ -150,7 +159,31 @@ def get_engine(db_path: Path | None = None):
 def init_db(db_path: Path | None = None) -> sessionmaker[Session]:
     engine = get_engine(db_path)
     Base.metadata.create_all(engine)
+    _migrate_predictions_columns(engine)
     return sessionmaker(bind=engine)
+
+
+def _migrate_predictions_columns(engine) -> None:
+    """Add every model column missing from an existing predictions table.
+
+    SQLite can't ALTER a column in, so tables created by older versions of
+    the app need the newer columns added one by one. Derived from the ORM
+    model so future columns migrate automatically.
+    """
+    with engine.connect() as conn:
+        try:
+            existing = {row[1] for row in conn.exec_driver_sql("PRAGMA table_info(predictions)")}
+        except Exception:
+            return
+        for column in Prediction.__table__.columns:
+            if column.primary_key or column.name in existing:
+                continue
+            col_type = column.type.compile(dialect=engine.dialect)
+            try:
+                conn.exec_driver_sql(f"ALTER TABLE predictions ADD COLUMN {column.name} {col_type}")
+                conn.commit()
+            except Exception:
+                pass
 
 
 def safe_init_db() -> sessionmaker[Session] | None:
