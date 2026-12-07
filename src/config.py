@@ -1,5 +1,8 @@
+import logging
 import os
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -159,8 +162,29 @@ _QS_BY_OVR = {
     90: 8000, 91: 9000,
 }
 
+# One-shot guard so per-row .map() calls don't spam the log.
+_QS_GARBAGE_WARNED = False
+
 
 def quicksell_value(ovr: int) -> int:
+    """Quicksell value for a card OVR.
+
+    Missing/garbage OVR (None, NaN, "abc") maps to the floor value (5) so a
+    single bad row can't crash training or the API; the first occurrence
+    logs a warning so the bias doesn't pass unnoticed in backtest metrics.
+    """
+    global _QS_GARBAGE_WARNED
+    try:
+        ovr = int(ovr)
+    except (TypeError, ValueError, OverflowError):
+        if not _QS_GARBAGE_WARNED:
+            _QS_GARBAGE_WARNED = True
+            logger.warning(
+                "quicksell_value received unparseable OVR %r; using floor value 5. "
+                "Check upstream OVR data if this appears during training.",
+                ovr,
+            )
+        return 5
     if ovr < 65:
         return 5
     if ovr < 75:
