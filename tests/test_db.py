@@ -108,10 +108,16 @@ def test_safe_init_db_returns_none_when_unusable(tmp_path, monkeypatch):
     """A DB path that cannot be created must degrade to None, not raise."""
     import src.db as db
 
+    # Clear any cached Session for a previous DB_PATH so this test doesn't
+    # depend on collection order (init_db is lru_cached).
+    db.init_db.cache_clear()
     blocker = tmp_path / "blocker"
     blocker.write_text("not a directory")
     monkeypatch.setattr(db, "DB_PATH", blocker / "sub" / "test.db")
-    assert db.safe_init_db() is None
+    try:
+        assert db.safe_init_db() is None
+    finally:
+        db.init_db.cache_clear()
 
 
 def test_get_engine_creates_parent_dirs(tmp_path):

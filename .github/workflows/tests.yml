@@ -16,12 +16,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      # Slim subset of requirements.txt: everything the test suite imports,
-      # without the heavy pybaseball pull.
+# Slim subset of requirements.txt (same version floors, plus major-version
+# ceilings on the numeric stack so an upstream release can't silently change
+# CI results): everything the test suite imports, without the heavy
+# pybaseball pull. Feature branches are covered by the pull_request trigger;
+# the push triggers validate the integration branches after merges.
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pandas numpy scipy scikit-learn lightgbm joblib sqlalchemy fastapi httpx requests pydantic
+          pip install "pytest>=8.3,<9" "pandas>=2.2,<3" "numpy>=1.26,<3" scipy "scikit-learn>=1.5,<2" "lightgbm>=4.5,<5" "joblib>=1.4,<2" "sqlalchemy>=2.0,<3" "fastapi>=0.115" httpx "requests>=2.32" "pydantic>=2.9,<3"
 
       - name: Run backend tests
         run: python -m pytest tests -q

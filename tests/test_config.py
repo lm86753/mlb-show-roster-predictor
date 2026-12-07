@@ -27,6 +27,20 @@ def test_quicksell_value_survives_garbage(bad):
     assert quicksell_value(bad) == 5
 
 
+def test_quicksell_garbage_warns_once(monkeypatch, caplog):
+    """Garbage OVR must not silently bias backtest metrics: warn once."""
+    import logging
+    import src.config as config
+
+    monkeypatch.setattr(config, "_QS_GARBAGE_WARNED", False)
+    with caplog.at_level(logging.WARNING, logger="src.config"):
+        assert config.quicksell_value(float("nan")) == 5
+        assert config.quicksell_value(None) == 5  # second garbage: no repeat
+    warnings = [r for r in caplog.records if r.levelno >= logging.WARNING]
+    assert len(warnings) == 1
+    assert "unparseable OVR" in warnings[0].message
+
+
 def test_quicksell_monotonic():
     from src.config import quicksell_value
 
