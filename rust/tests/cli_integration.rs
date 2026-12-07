@@ -423,3 +423,15 @@ fn status_command_matches_dashboard_block() {
     let d = fx.run_json(&["dashboard"]);
     assert_eq!(s, d["update_status"]);
 }
+
+#[test]
+fn serde_json_floats_round_trip_exactly() {
+    // Without the float_roundtrip feature, serde_json's parser loses ~1 ULP
+    // and exported model metrics drift from Python's json.dumps output.
+    // Caught by the real-DB export equivalence proof (data/predictor.db).
+    let v: Value = serde_json::from_str(r#"{"x": 0.9299999999999999}"#).unwrap();
+    assert_eq!(
+        serde_json::to_string(&v).unwrap(),
+        r#"{"x":0.9299999999999999}"#
+    );
+}

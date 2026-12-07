@@ -3,6 +3,11 @@
 
 This freeze of predictions is shipped with the Vercel deployment so the
 site works without a backing database / network.
+
+A drop-in replacement exists in Rust (no Python/FastAPI startup, ~17x
+faster on the full DB): `cargo build --release --manifest-path rust/Cargo.toml`
+then `rust/target/release/roster export-static`. tests/test_equivalence.py
+guards that both produce identical JSON.
 """
 
 from __future__ import annotations
