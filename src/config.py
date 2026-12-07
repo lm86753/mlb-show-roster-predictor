@@ -161,6 +161,10 @@ _QS_BY_OVR = {
 
 
 def quicksell_value(ovr: int) -> int:
+    try:
+        ovr = int(ovr)
+    except (TypeError, ValueError, OverflowError):
+        return 5  # missing/garbage OVR (None, NaN, "abc") → floor value
     if ovr < 65:
         return 5
     if ovr < 75:

@@ -194,9 +194,11 @@ def player_search(q: str = Query(..., min_length=1, description="Player name sea
     if Session is None:
         return {"query": q, "count": 0, "results": []}
     with Session() as session:
+        # Escape LIKE wildcards so "%" / "_" in the query match literally.
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         players = (
             session.query(Prediction)
-            .filter(Prediction.player_name.ilike(f"%{q}%"))
+            .filter(Prediction.player_name.ilike(f"%{escaped}%", escape="\\"))
             .order_by(Prediction.expected_value_per_card.desc())
             .limit(50)
             .all()

@@ -262,8 +262,20 @@ def _normal_move_probs(mu: np.ndarray, sd: float) -> np.ndarray:
     moves = np.array(OVR_MOVES)
     upper = norm.cdf((moves[None, :] + 0.5 - mu[:, None]) / sd)
     lower = norm.cdf((moves[None, :] - 0.5 - mu[:, None]) / sd)
-    probs = upper - lower
-    return probs / probs.sum(axis=1, keepdims=True)
+    probs = np.clip(upper - lower, 0.0, None)
+    total = probs.sum(axis=1, keepdims=True)
+    probs = probs / np.where(total > 0, total, 1.0)
+    # Rows with no mass (mean far outside the ±4 move range) or a NaN mean
+    # would poison downstream probabilities: put them on the nearest legal
+    # move instead. `~(total > 0)` also catches NaN.
+    dead = ~(total > 0).ravel()
+    if dead.any():
+        rows = np.nonzero(dead)[0]
+        probs[rows] = 0.0
+        mu_dead = np.nan_to_num(mu[dead], nan=0.0, posinf=0.0, neginf=0.0)
+        nearest = np.clip(np.round(mu_dead).astype(int), moves[0], moves[-1]) - moves[0]
+        probs[rows, nearest] = 1.0
+    return probs
 
 
 def _cap_at_99(ovr: np.ndarray, probs: np.ndarray) -> np.ndarray:
@@ -550,7 +562,13 @@ def last_update_review(players: pd.DataFrame, data: pd.DataFrame, n: int = 25) -
 def summarize(folds: list[dict]) -> dict:
     """Mean over folds that had calibration fitted from earlier folds."""
     calibrated = folds[1:] if len(folds) > 1 else folds
-    keys = [k for k in calibrated[0] if isinstance(calibrated[0][k], (int, float)) and k != "train_updates"]
+    # Union of numeric metric keys across folds: a metric that is None in the
+    # first calibrated fold must not disappear from the summary entirely.
+    keys: list[str] = []
+    for f in calibrated:
+        for k, v in f.items():
+            if k != "train_updates" and isinstance(v, (int, float)) and k not in keys:
+                keys.append(k)
     summary = {}
     for k in keys:
         vals = [f[k] for f in calibrated if f.get(k) is not None]
