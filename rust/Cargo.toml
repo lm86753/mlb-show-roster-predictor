@@ -1,0 +1,15 @@
+[package]
+name = "roster"
+version = "0.1.0"
+edition = "2021"
+description = "Fast read-path CLI for the MLB Show roster predictor SQLite database"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[profile.release]
+opt-level = 2

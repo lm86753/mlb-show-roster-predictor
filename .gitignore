@@ -17,3 +17,4 @@ nul
 streamlit*.log
 .vscode/
 .vercel
+rust/target/
