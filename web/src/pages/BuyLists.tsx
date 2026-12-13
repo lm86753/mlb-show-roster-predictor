@@ -2,18 +2,10 @@ import { useMemo } from 'react'
 import type { DashboardResponse, Prediction } from '../types'
 import { MAX_CARD_COPIES, pct, signed, stubs, toneOf } from '../types'
 import ListTable, { type ListColumn } from '../components/ListTable'
+import { NEXT_RARITY, rarityFor } from '../profit'
 
 const LIST_SIZE = 15
 
-function rarityFor(ovr: number): string {
-  if (ovr >= 90) return 'Diamond'
-  if (ovr >= 85) return 'Gold'
-  if (ovr >= 75) return 'Silver'
-  if (ovr >= 65) return 'Bronze'
-  return 'Common'
-}
-
-const NEXT_RARITY: Record<string, string> = { Common: 'Bronze', Bronze: 'Silver', Silver: 'Gold', Gold: 'Diamond' }
 
 const meta = (p: Prediction) => [p.team, p.position, p.current_rarity].filter(Boolean).join(' · ')
 

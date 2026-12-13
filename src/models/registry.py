@@ -258,7 +258,9 @@ def display_label(canonical: str) -> str:
 
 def attrs_for_year(game_year: int) -> set[str]:
     """Return the set of canonical attribute names that existed in a given year."""
-    year_map = _YEAR_MAPS.get(game_year, _YEAR_MAPS[max(_YEAR_MAPS.keys())])
+    if game_year not in _YEAR_MAPS:
+        game_year = max(_YEAR_MAPS)  # unknown years use the latest known schema
+    year_map = _load_year_map(game_year)
     return {year_map[k] for k in year_map}
 
 

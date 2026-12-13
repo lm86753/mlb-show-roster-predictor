@@ -29,6 +29,8 @@ tokens only; no raw hex values elsewhere.
 |---|---|
 | Projections | One-line forecast summary, tabs (likely upgrades, likely downgrades, quicksell value, all cards), filters, table or card grid |
 | Buy Lists | Short ranked lists with the rule behind each list |
+| Silver to Gold | Silver cards ranked by their chance of reaching Gold |
+| Profit Calculator | Expected profit on a planned buy |
 | Player Stats | Real 2026 MLB numbers next to each card's rating and forecast |
 | Track Record | Walk-forward backtest results and the latest update's predicted-vs-actual picks |
 | Player drawer | Outcome odds, MLB stats, attribute projections with 80% ranges and a scenario editor, flip calculator, update history |

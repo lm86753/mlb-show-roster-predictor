@@ -8,6 +8,8 @@ import Projections from './pages/Projections'
 import BuyLists from './pages/BuyLists'
 import PlayerStatsPage from './pages/PlayerStats'
 import TrackRecord from './pages/TrackRecord'
+import SilverToGold from './pages/SilverToGold'
+import Profit from './pages/Profit'
 
 function routeFromHash(): Route {
   const r = location.hash.replace(/^#\/?/, '').split('?')[0]
@@ -59,6 +61,10 @@ export default function App() {
     <div className="state" aria-busy="true">Loading forecasts&hellip;</div>
   ) : route === 'buy-lists' ? (
     <BuyLists data={data} onSelect={setSelected} />
+  ) : route === 'silver-gold' ? (
+    <SilverToGold data={data} onSelect={setSelected} />
+  ) : route === 'profit' ? (
+    <Profit data={data} onSelect={setSelected} />
   ) : route === 'stats' ? (
     <PlayerStatsPage data={data} onSelect={setSelected} selected={selected} />
   ) : route === 'track-record' ? (

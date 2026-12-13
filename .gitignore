@@ -20,3 +20,4 @@ streamlit*.log
 *.db-journal
 .impeccable/
 .claude/launch.json
+rust/target/

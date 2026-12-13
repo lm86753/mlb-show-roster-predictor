@@ -29,7 +29,7 @@ KEYS = [
 
 
 def backtest(data) -> dict:
-    _, folds, _ = walk_forward(data)
+    _, folds, *_ = walk_forward(data)
     s = summarize(folds)
     return {k: round(s[k], 4) for k in KEYS if s.get(k) is not None}
 

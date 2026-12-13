@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { HistoryUpdate, ModelSummary, Prediction } from '../types'
 import {
-  ATTR_LABELS, HITTER_ATTRS, MAX_CARD_COPIES, PITCHER_ATTRS, RATING_MAX,
+  ATTR_LABELS, HITTER_ATTRS, PITCHER_ATTRS, RATING_MAX,
   fmtStat, pct, shortDate, signed, stubs, toneOf,
 } from '../types'
 import { fetchHistory } from '../api'
 import { CardArt, Icon, Rarity } from './ui'
+import FlipCalculator from './FlipCalculator'
+import { isSilver } from '../profit'
 
 const RANGE_SPAN = 10 // attribute range bars cover −10…+10
 
@@ -36,34 +38,6 @@ function useHistory(uuid: string) {
     return () => { alive = false }
   }, [uuid])
   return state?.uuid === uuid ? state.updates : null
-}
-
-function FlipCalculator({ p }: { p: Prediction }) {
-  const [price, setPrice] = useState(String(p.current_qs))
-  const [copies, setCopies] = useState('1')
-  const buy = Math.max(0, Number(price) || 0)
-  const n = Math.max(1, Math.min(MAX_CARD_COPIES, Math.round(Number(copies) || 1)))
-  const expectedQs = p.current_qs + (p.expected_value_per_card ?? 0)
-  const perCard = expectedQs - buy
-  return (
-    <section>
-      <h3>Flip calculator</h3>
-      <div className="calc">
-        <label>Buy price per card
-          <input className="input num" inputMode="numeric" value={price} onChange={e => setPrice(e.target.value.replace(/[^0-9]/g, ''))} aria-label="Buy price per card in stubs" />
-        </label>
-        <label>Copies (max {MAX_CARD_COPIES})
-          <input className="input num" inputMode="numeric" value={copies} onChange={e => setCopies(e.target.value.replace(/[^0-9]/g, ''))} aria-label="Number of copies" />
-        </label>
-      </div>
-      <div className="calc-out">
-        <div><div className="kv-value num">{Math.round(expectedQs).toLocaleString()}</div><div className="kv-label">Expected quicksell after update</div></div>
-        <div><div className={`kv-value num ${toneOf(perCard, 0.5)}`}>{stubs(perCard)}</div><div className="kv-label">Expected profit per card</div></div>
-        <div><div className={`kv-value num ${toneOf(perCard, 0.5)}`}>{stubs(perCard * n)}</div><div className="kv-label">Total for {n} {n === 1 ? 'copy' : 'copies'}</div></div>
-      </div>
-      <p className="note">Assumes you quicksell after the update. Selling on the market usually returns more than quicksell.</p>
-    </section>
-  )
 }
 
 export default function PlayerDrawer({ prediction: p, model, onClose }: {
@@ -148,6 +122,12 @@ export default function PlayerDrawer({ prediction: p, model, onClose }: {
                   </div>
                   <div className="kv-label">Chance of {tierUp ? 'moving up' : 'dropping'} a rarity tier</div>
                 </div>
+                {isSilver(p) && p.gold_probability != null && (
+                  <div>
+                    <div className={`kv-value num ${p.gold_probability >= 0.05 ? 'tier' : ''}`}>{pct(p.gold_probability)}</div>
+                    <div className="kv-label">Chance of reaching Gold (80+)</div>
+                  </div>
+                )}
               </div>
             </div>
           </section>
