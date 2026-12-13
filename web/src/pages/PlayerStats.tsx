@@ -34,6 +34,8 @@ export default function PlayerStatsPage({ data, onSelect, selected }: {
 }) {
   const [group, setGroup] = useState<Group>('hitting')
   const [window, setWindow] = useState<Window>('season')
+  // After the regular season ends the 30-day window is empty for everyone; hide it rather than show a blank table.
+  const hasLast30 = useMemo(() => data.predictions.some(p => Object.values(p.stats?.last30 ?? {}).some(v => v != null)), [data.predictions])
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 }>({ key: 'pa', dir: -1 })
   const [page, setPage] = useState(0)
@@ -95,9 +97,11 @@ export default function PlayerStatsPage({ data, onSelect, selected }: {
         <Segmented<Group> label="Player type" value={group} onChange={onGroup} options={[
           { value: 'hitting', label: 'Hitters' }, { value: 'pitching', label: 'Pitchers' },
         ]} />
-        <Segmented<Window> label="Stat window" value={window} onChange={setWindow} options={[
-          { value: 'season', label: 'Season' }, { value: 'last30', label: 'Last 30 days' },
-        ]} />
+        {hasLast30 && (
+          <Segmented<Window> label="Stat window" value={window} onChange={setWindow} options={[
+            { value: 'season', label: 'Season' }, { value: 'last30', label: 'Last 30 days' },
+          ]} />
+        )}
         <span className="grow" />
         <span className="muted num" style={{ fontSize: 13 }}>{rows.length.toLocaleString()} players</span>
       </div>

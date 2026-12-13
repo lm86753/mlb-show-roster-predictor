@@ -270,7 +270,7 @@ table.grid { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
-  .list-grid { grid-template-columns: 1fr; }
+  .list-grid { grid-template-columns: minmax(0, 1fr); }
   .hide-md { display: none; }
 }
 @media (max-width: 760px) {

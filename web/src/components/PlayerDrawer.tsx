@@ -159,7 +159,9 @@ export default function PlayerDrawer({ prediction: p, model, onClose }: {
                     </tr>
                   </thead>
                   <tbody>
-                    {([['season', 'Season'], ['last30', 'Last 30 days'], ['last_season', '2025']] as const).map(([w, label]) => (
+                    {([['season', 'Season'], ['last30', 'Last 30 days'], ['last_season', '2025']] as const)
+                      .filter(([w]) => STAT_ROWS[statGroup].some(([k]) => p.stats?.[w]?.[k] != null))
+                      .map(([w, label]) => (
                       <tr key={w}>
                         <td className="muted">{label}</td>
                         {STAT_ROWS[statGroup].map(([k]) => <td key={k} className="r num">{fmtStat(k, p.stats?.[w]?.[k])}</td>)}
